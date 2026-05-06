@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Catégories{% endblock %}
+{% block page_title %}Catégories{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div></div>
+  <a href="{% url 'categorie_create' %}" class="btn btn-primary">+ Nouvelle Catégorie</a>
+</div>
+<div class="card" style="padding:0;">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Nom Catégorie</th><th>Nb Produits</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for c in categories %}
+      <tr>
+        <td>{{ c.id }}</td>
+        <td><strong>{{ c.nom_categorie }}</strong></td>
+        <td>{{ c.nb_produits }}</td>
+        <td>
+          <a href="{% url 'categorie_edit' c.id %}" class="btn btn-secondary btn-sm">✏️</a>
+          <a href="{% url 'categorie_delete' c.id %}" class="btn btn-danger btn-sm">🗑</a>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:24px;">Aucune catégorie</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

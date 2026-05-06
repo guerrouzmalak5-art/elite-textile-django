@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Motifs d'Arrêt{% endblock %}
+{% block page_title %}Motifs d'Arrêt{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div></div>
+  <a href="{% url 'motif_create' %}" class="btn btn-primary">+ Nouveau Motif</a>
+</div>
+<div class="card" style="padding:0;">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID Arrêt</th><th>Libellé</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for m in motifs %}
+      <tr>
+        <td><strong>{{ m.id_arret }}</strong></td>
+        <td>{{ m.libelle }}</td>
+        <td><a href="{% url 'motif_delete' m.id_arret %}" class="btn btn-danger btn-sm">🗑</a></td>
+      </tr>
+      {% empty %}<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:24px;">Aucun motif</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

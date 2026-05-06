@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}{{ of.num_of }}{% endblock %}
+{% block page_title %}{{ of.num_of }}{% endblock %}
+{% block content %}
+
+<div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center;">
+  <span class="badge badge-{{ of.statut|lower|cut:' ' }}" style="font-size:13px;padding:6px 14px;">{{ of.statut }}</span>
+  <span class="badge badge-{{ of.priorite|lower }}" style="font-size:13px;padding:6px 14px;">Priorité: {{ of.priorite }}</span>
+  <div style="flex:1;"></div>
+  <a href="{% url 'of_statut' of.num_of %}" class="btn btn-warning">🔄 Changer statut</a>
+  <a href="{% url 'of_arret_create' of.num_of %}" class="btn btn-danger">⛔ Enregistrer arrêt</a>
+  <a href="{% url 'of_edit' of.num_of %}" class="btn btn-secondary">✏️ Modifier</a>
+  <a href="{% url 'of_list' %}" class="btn btn-secondary">← Retour</a>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">📋 Informations générales</div>
+    <table style="width:100%;">
+      <tr><td style="color:var(--text-muted);padding:6px 0;width:40%;">Produit</td><td><strong>{{ of.produit.designation }}</strong> ({{ of.produit.code_produit }})</td></tr>
+      <tr><td style="color:var(--text-muted);padding:6px 0;">Machine</td><td><strong>{{ of.machine.nom_poste }}</strong> ({{ of.machine.code_machine }})</td></tr>
+      <tr><td style="color:var(--text-muted);padding:6px 0;">Date création</td><td>{{ of.date_creation|date:"d/m/Y" }}</td></tr>
+      <tr><td style="color:var(--text-muted);padding:6px 0;">Date début prévue</td><td>{{ of.date_debut_prevue|date:"d/m/Y" }}</td></tr>
+      <tr><td style="color:var(--text-muted);padding:6px 0;">Date fin prévue</td><td>{{ of.date_fin_prevue|date:"d/m/Y"|default:"-" }}</td></tr>
+      <tr><td style="color:var(--text-muted);padding:6px 0;">Heure début réelle</td><td>{{ of.heure_debut_reelle|default:"-" }}</td></tr>
+      <tr><td style="color:var(--text-muted);padding:6px 0;">Heure fin réelle</td><td>{{ of.heure_fin_reelle|default:"-" }}</td></tr>
+      {% if of.commentaires %}
+      <tr><td style="color:var(--text-muted);padding:6px 0;vertical-align:top;">Commentaires</td><td>{{ of.commentaires }}</td></tr>
+      {% endif %}
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📦 Suivi de production</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div style="text-align:center;padding:12px;background:var(--panel);border-radius:8px;">
+        <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;font-weight:700;">À produire</div>
+        <div style="font-size:24px;font-weight:800;color:var(--primary);">{{ of.qte_a_produire }}</div>
+      </div>
+      <div style="text-align:center;padding:12px;background:var(--panel);border-radius:8px;">
+        <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Produite</div>
+        <div style="font-size:24px;font-weight:800;color:var(--success);">{{ of.qte_produite }}</div>
+      </div>
+      <div style="text-align:center;padding:12px;background:var(--panel);border-radius:8px;">
+        <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;font-weight:700;">Rebutée</div>
+        <div style="font-size:24px;font-weight:800;color:var(--danger);">{{ of.qte_rebutee }}</div>
+      </div>
+    </div>
+    <div style="margin-bottom:8px;font-size:13px;color:var(--text-muted);">Taux de conformité</div>
+    <div style="background:var(--panel);border-radius:6px;height:12px;overflow:hidden;margin-bottom:4px;">
+      <div style="background:var(--success);height:100%;width:{{ of.taux_conformite }}%;transition:width 0.3s;"></div>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:var(--success);">{{ of.taux_conformite }}%</div>
+
+    <div style="margin-top:20px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--text);">👷 Opérateurs affectés</div>
+      {% for t in ops %}
+      <span style="display:inline-block;background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:4px 10px;font-size:12px;margin:2px;">{{ t.operateur.prenom }} {{ t.operateur.nom }}</span>
+      {% empty %}<span style="color:var(--text-muted);font-size:13px;">Aucun opérateur affecté</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% if arrets %}
+<div class="card">
+  <div class="card-title">⛔ Arrêts enregistrés</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Motif</th><th>Heure début</th><th>Heure fin</th><th>Commentaires</th></tr></thead>
+      <tbody>
+      {% for a in arrets %}
+      <tr>
+        <td><strong>{{ a.motif.libelle }}</strong></td>
+        <td>{{ a.heure_debut_arret }}</td>
+        <td>{{ a.heure_fin_arret|default:"-" }}</td>
+        <td style="color:var(--text-muted);">{{ a.commentaires|default:"-" }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

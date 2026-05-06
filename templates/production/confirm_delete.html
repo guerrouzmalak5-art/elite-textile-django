@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Supprimer{% endblock %}
+{% block page_title %}Confirmer la suppression{% endblock %}
+{% block content %}
+<div class="card confirm-box">
+  <h2>⚠️ Supprimer ?</h2>
+  <p>Voulez-vous vraiment supprimer <strong>{{ obj }}</strong> ?<br>Cette action est irréversible.</p>
+  <form method="post" style="display:flex;gap:12px;justify-content:center;">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">🗑 Supprimer</button>
+    <a href="{% url back %}" class="btn btn-secondary">Annuler</a>
+  </form>
+</div>
+{% endblock %}

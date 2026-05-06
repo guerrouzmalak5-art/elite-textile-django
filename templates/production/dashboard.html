@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — Elite Textile{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+{% block content %}
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total OFs</div>
+    <div class="kpi-value">{{ kpis.total_of }}</div>
+    <div class="kpi-sub">Tous statuts</div>
+  </div>
+  <div class="kpi-card success">
+    <div class="kpi-label">En cours</div>
+    <div class="kpi-value">{{ kpis.en_cours }}</div>
+    <div class="kpi-sub">OFs actifs</div>
+  </div>
+  <div class="kpi-card warning">
+    <div class="kpi-label">Planifiés</div>
+    <div class="kpi-value">{{ kpis.planifie }}</div>
+    <div class="kpi-sub">En attente</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Terminés</div>
+    <div class="kpi-value">{{ kpis.termine }}</div>
+    <div class="kpi-sub">Complétés</div>
+  </div>
+  <div class="kpi-card success">
+    <div class="kpi-label">Machines dispo</div>
+    <div class="kpi-value">{{ kpis.machines_dispo }}</div>
+    <div class="kpi-sub">sur {{ kpis.machines_total }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Opérateurs dispo</div>
+    <div class="kpi-value">{{ kpis.operateurs_dispo }}</div>
+    <div class="kpi-sub">sur {{ kpis.operateurs_total }}</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">🕐 OFs Récents</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Numéro OF</th><th>Produit</th><th>Qté</th><th>Statut</th><th>Priorité</th></tr></thead>
+        <tbody>
+        {% for of in recents %}
+        <tr>
+          <td><a href="{% url 'of_detail' of.num_of %}" style="color:var(--primary);font-weight:600;">{{ of.num_of }}</a></td>
+          <td>{{ of.produit.designation }}</td>
+          <td>{{ of.qte_a_produire }}</td>
+          <td><span class="badge badge-{{ of.statut|lower|cut:' ' }}">{{ of.statut }}</span></td>
+          <td><span class="badge badge-{{ of.priorite|lower }}">{{ of.priorite }}</span></td>
+        </tr>
+        {% empty %}<tr><td colspan="5" style="text-align:center;color:var(--text-muted)">Aucun OF</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🚨 OFs Urgents en cours</div>
+    {% if urgents %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>OF</th><th>Produit</th><th>Machine</th><th>Statut</th></tr></thead>
+        <tbody>
+        {% for of in urgents %}
+        <tr>
+          <td><a href="{% url 'of_detail' of.num_of %}" style="color:var(--danger);font-weight:600;">{{ of.num_of }}</a></td>
+          <td>{{ of.produit.designation }}</td>
+          <td>{{ of.machine.nom_poste }}</td>
+          <td><span class="badge badge-{{ of.statut|lower|cut:' ' }}">{{ of.statut }}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p style="color:var(--text-muted);padding:12px 0;">Aucun OF urgent en cours.</p>
+    {% endif %}
+
+    <div style="margin-top:20px;">
+      <div class="card-title">📊 Répartition des statuts</div>
+      {% for s in statut_data %}
+      <div style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px;">
+          <span>{{ s.statut }}</span><span style="font-weight:700;">{{ s.n }}</span>
+        </div>
+        <div style="background:var(--panel);border-radius:4px;height:8px;overflow:hidden;">
+          {% if kpis.total_of %}
+          <div style="background:var(--primary);height:100%;width:{% widthratio s.n kpis.total_of 100 %}%;transition:width 0.3s;"></div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div style="display:flex;gap:12px;margin-top:4px;">
+  <a href="{% url 'of_create' %}" class="btn btn-primary">+ Nouvel OF</a>
+  <a href="{% url 'rapports' %}" class="btn btn-secondary">📊 Voir Rapports</a>
+</div>
+{% endblock %}

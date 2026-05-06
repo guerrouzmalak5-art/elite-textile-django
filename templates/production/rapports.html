@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Rapports{% endblock %}
+{% block page_title %}Rapports & Statistiques{% endblock %}
+{% block content %}
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total OFs</div>
+    <div class="kpi-value">{{ total_of }}</div>
+  </div>
+  <div class="kpi-card success">
+    <div class="kpi-label">OFs Terminés</div>
+    <div class="kpi-value">{{ total_termine }}</div>
+  </div>
+  <div class="kpi-card success">
+    <div class="kpi-label">Taux conformité global</div>
+    <div class="kpi-value">{{ taux_global }}%</div>
+    <div class="kpi-sub">OFs terminés</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">📊 Répartition par statut</div>
+    {% for s in statuts %}
+    <div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+        <span style="font-weight:600;">{{ s.statut }}</span>
+        <span style="color:var(--text-muted);">{{ s.n }} OF(s)</span>
+      </div>
+      <div style="background:var(--panel);border-radius:4px;height:10px;overflow:hidden;">
+        {% if total_of %}
+        <div style="background:var(--primary);height:100%;width:{% widthratio s.n total_of 100 %}%;"></div>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}<p style="color:var(--text-muted);">Aucune donnée</p>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">⛔ Arrêts par motif</div>
+    {% if arrets %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Motif</th><th>Occurrences</th></tr></thead>
+        <tbody>
+        {% for a in arrets %}
+        <tr>
+          <td>{{ a.motif__libelle }}</td>
+          <td><strong>{{ a.n }}</strong></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p style="color:var(--text-muted);">Aucun arrêt enregistré</p>{% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏭 Top Machines (nb OFs)</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Code</th><th>Poste</th><th>Statut</th><th>Nb OFs</th></tr></thead>
+        <tbody>
+        {% for m in top_machines %}
+        <tr>
+          <td>{{ m.code_machine }}</td>
+          <td>{{ m.nom_poste }}</td>
+          <td><span class="badge badge-{{ m.statut|lower|cut:' ' }}">{{ m.statut }}</span></td>
+          <td><strong>{{ m.nb_of }}</strong></td>
+        </tr>
+        {% empty %}<tr><td colspan="4" style="color:var(--text-muted);text-align:center;">Aucune donnée</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📦 Top Produits (nb OFs)</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Code</th><th>Désignation</th><th>Nb OFs</th></tr></thead>
+        <tbody>
+        {% for p in top_produits %}
+        <tr>
+          <td>{{ p.code_produit }}</td>
+          <td>{{ p.designation }}</td>
+          <td><strong>{{ p.nb_of }}</strong></td>
+        </tr>
+        {% empty %}<tr><td colspan="3" style="color:var(--text-muted);text-align:center;">Aucune donnée</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

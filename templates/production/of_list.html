@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Ordres de Fabrication{% endblock %}
+{% block page_title %}Ordres de Fabrication{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div class="toolbar-left">
+    <form class="search-form" method="get">
+      <input type="text" name="q" value="{{ q }}" class="search-input" placeholder="Rechercher OF...">
+      <select name="statut" class="filter-select">
+        <option value="">Tous statuts</option>
+        {% for val, label in statuts %}<option value="{{ val }}" {% if val == statut %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <select name="priorite" class="filter-select">
+        <option value="">Toutes priorités</option>
+        {% for val, label in priorites %}<option value="{{ val }}" {% if val == priorite %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn-secondary btn-sm">🔍</button>
+      <a href="{% url 'of_list' %}" class="btn btn-secondary btn-sm">✕</a>
+    </form>
+  </div>
+  <a href="{% url 'of_create' %}" class="btn btn-primary">+ Nouvel OF</a>
+</div>
+<div class="card" style="padding:0;">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Numéro OF</th><th>Produit</th><th>Machine</th><th>Qté</th><th>Date début</th><th>Statut</th><th>Priorité</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for of in page_obj %}
+      <tr>
+        <td><a href="{% url 'of_detail' of.num_of %}" style="color:var(--primary);font-weight:700;">{{ of.num_of }}</a></td>
+        <td>{{ of.produit.designation }}</td>
+        <td>{{ of.machine.nom_poste }}</td>
+        <td>{{ of.qte_produite }}/{{ of.qte_a_produire }}</td>
+        <td>{{ of.date_debut_prevue|date:"d/m/Y" }}</td>
+        <td><span class="badge badge-{{ of.statut|lower|cut:' ' }}">{{ of.statut }}</span></td>
+        <td><span class="badge badge-{{ of.priorite|lower }}">{{ of.priorite }}</span></td>
+        <td>
+          <a href="{% url 'of_detail' of.num_of %}" class="btn btn-secondary btn-sm">👁</a>
+          <a href="{% url 'of_edit' of.num_of %}" class="btn btn-secondary btn-sm">✏️</a>
+          <a href="{% url 'of_delete' of.num_of %}" class="btn btn-danger btn-sm">🗑</a>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px;">Aucun OF trouvé</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'production/_pagination.html' %}
+{% endblock %}

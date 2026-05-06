@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Produits{% endblock %}
+{% block page_title %}Produits{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div class="toolbar-left">
+    <form class="search-form" method="get">
+      <input type="text" name="q" value="{{ q }}" class="search-input" placeholder="Rechercher...">
+      <button type="submit" class="btn btn-secondary btn-sm">🔍</button>
+    </form>
+  </div>
+  <a href="{% url 'produit_create' %}" class="btn btn-primary">+ Nouveau Produit</a>
+</div>
+<div class="card" style="padding:0;">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Code</th><th>Désignation</th><th>Catégorie</th><th>Unité</th><th>Temps Fab (h)</th><th>Statut</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for p in page_obj %}
+      <tr>
+        <td><strong>{{ p.code_produit }}</strong></td>
+        <td>{{ p.designation }}</td>
+        <td>{{ p.categorie.nom_categorie }}</td>
+        <td>{{ p.unite_mesure }}</td>
+        <td>{{ p.temps_fabrication }}</td>
+        <td><span class="badge badge-{{ p.statut|lower }}">{{ p.statut }}</span></td>
+        <td>
+          <a href="{% url 'produit_edit' p.code_produit %}" class="btn btn-secondary btn-sm">✏️</a>
+          <a href="{% url 'produit_delete' p.code_produit %}" class="btn btn-danger btn-sm">🗑</a>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Aucun produit trouvé</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'production/_pagination.html' %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Machines{% endblock %}
+{% block page_title %}Machines{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div class="toolbar-left">
+    <form class="search-form" method="get">
+      <input type="text" name="q" value="{{ q }}" class="search-input" placeholder="Rechercher...">
+      <button type="submit" class="btn btn-secondary btn-sm">🔍</button>
+    </form>
+  </div>
+  <a href="{% url 'machine_create' %}" class="btn btn-primary">+ Nouvelle Machine</a>
+</div>
+<div class="card" style="padding:0;">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Code</th><th>Poste</th><th>Capacité</th><th>Statut</th><th>Commentaires</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for m in page_obj %}
+      <tr>
+        <td><strong>{{ m.code_machine }}</strong></td>
+        <td>{{ m.nom_poste }}</td>
+        <td>{{ m.capacite }}</td>
+        <td><span class="badge badge-{{ m.statut|lower|cut:' ' }}">{{ m.statut }}</span></td>
+        <td style="color:var(--text-muted);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ m.commentaires|default:"-" }}</td>
+        <td>
+          <a href="{% url 'machine_edit' m.code_machine %}" class="btn btn-secondary btn-sm">✏️</a>
+          <a href="{% url 'machine_delete' m.code_machine %}" class="btn btn-danger btn-sm">🗑</a>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">Aucune machine trouvée</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'production/_pagination.html' %}
+{% endblock %}
