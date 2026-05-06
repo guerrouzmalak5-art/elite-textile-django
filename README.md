@@ -29,7 +29,7 @@ python manage.py loaddata production/fixtures/demo.json
 python manage.py runserver
 ```
 
-Ouvrir : http://127.0.0.1:8000
+Ouvrir : http://127.0.0.1:8080
 
 ## 🔑 Compte par défaut
 
